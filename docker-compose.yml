@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    environment:
+      DATABASE_URL: "postgres://admin:password123@db:5432/mi_app_db"
+    networks:
+      - app_net
+    depends_on:
+      - db 
+
+  db:
+    image: postgres:alpine
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: mi_app_db
+    networks:
+      - app_net
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db-init:/docker-entrypoint-initdb.d
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "80:80"
+    networks:
+      - app_net
+    depends_on:
+      - backend
+
+networks:
+  app_net:
+    driver: bridge
+
+volumes:
+  postgres_data:
